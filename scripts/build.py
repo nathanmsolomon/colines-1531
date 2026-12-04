@@ -117,7 +117,46 @@ def recover_hairlines(a, mask, thr):
     main = set(np.unique(lab[mask])) - {0}
     add &= np.isin(lab, list(main))
     grown = cv2.dilate(add.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))).astype(bool)
-    return mask | (grown & low)
+    if os.environ.get("TYPELIB_HAIRLINE_GAPFILL") == "1":   # the pre-Dec 4 behaviour, for comparison
+        return mask | (grown & low)
+    return _drop_gap_fills(mask, mask | (grown & low))
+
+
+def _drop_gap_fills(mask, full, max_contact=0.35):
+    """Dec 4 2026 (the user's "diamonds"): where two strokes nearly touch, the grey gap between
+    them is lens-shaped, so hairline recovery filled it with a diamond of ink, bridging the
+    strokes or capping one with a point. Keep an added piece only if it meets the letter at its
+    ends (a real faint stroke: a broken C top, a faint serif or tail), not along its sides (a
+    wedge in a crotch): at most max_contact of the piece's outline may touch the letter."""
+    add = full & ~mask
+    if not add.any():
+        return full
+    n, lab = cv2.connectedComponents(add.astype(np.uint8), 8)
+    k3 = np.ones((3, 3), np.uint8)
+    ring = cv2.dilate(mask.astype(np.uint8), k3).astype(bool) & ~mask
+    # Dec 4 (later): only a SMALL piece can be a crotch wedge. On faint small sizes (Van Dijck) the
+    # recovery also restores whole strokes (a P's bowl, a long s's top) that touch the letter along
+    # their length; those stay. Sizes in the letter's median half-stroke rm (distance-transform ridge):
+    # the wedges measured 1-4.5 rm long and <= 4.5 rm^2; the strokes 4.7-16 rm and 5-58 rm^2.
+    dist = cv2.distanceTransform(mask.astype(np.uint8), cv2.DIST_L2, 3)
+    ridge = dist[(dist > 0) & (dist >= cv2.dilate(dist, k3) - 1e-3)]
+    rm = max(1.0, float(np.median(ridge))) if ridge.size else 1.0
+    # a piece that joins two separate parts of the letter is a bridge, not a wedge: without it the
+    # faint part (Robyn's P bowl, a long s's top) falls off as a stray component later
+    nm, mlab = cv2.connectedComponents(mask.astype(np.uint8), 8)
+    keep = mask.copy()
+    for i in range(1, n):
+        comp = lab == i
+        touched = set(np.unique(mlab[cv2.dilate(comp.astype(np.uint8), k3).astype(bool)])) - {0}
+        if len(touched) > 1:
+            keep |= comp
+            continue
+        ys, xs = np.nonzero(comp)
+        small = comp.sum() <= 4.8 * rm * rm and max(np.ptp(ys), np.ptp(xs)) + 1 <= 4.5 * rm
+        edge = comp & ~cv2.erode(comp.astype(np.uint8), k3).astype(bool)
+        if not small or (edge & ring).sum() <= max_contact * max(1, edge.sum()):
+            keep |= comp
+    return keep
 
 
 def _thr_for_area(a, tgt):

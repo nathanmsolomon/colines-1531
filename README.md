@@ -77,6 +77,14 @@ share font names.
 - The scans are not redistributed: `scripts/fetch_sources.py` downloads them from their
   holders and `scripts/prep_all.sh` cuts the exact blocks used.
 
+## Changes
+
+- **1.2** (December 2026): no more ink wedges where two strokes nearly meet. The tracing step that restores faint
+  hairlines used to fill the narrow gap between close strokes, capping a stroke with a small
+  diamond or joining two strokes. Six letters (roman 6 fi k x, italic æ ũ) lose such a wedge; nothing else changes.
+- **1.1** (November 2026): Paulus Aegineta 1532 added as a third source.
+- **1.0** (November 2026): first release.
+
 ## Credits
 
 Scans: **Bayerische Staatsbibliothek** (Münchener DigitalisierungsZentrum) and the
