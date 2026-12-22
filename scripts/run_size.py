@@ -337,7 +337,7 @@ def main():
         al = al + spec
         tpl = f"{W}/{nm}_avgP"; shutil.rmtree(tpl, ignore_errors=True)
         run([f"{S}/average.py", tpl] + al)
-    sp = run([f"{S}/spacing.py", tpl, str(C["ntext"])] + al).splitlines()[0]
+    sp = run([f"{S}/spacing.py", tpl, str(C["ntext"])] + al + ([f"--groups={C['side_groups']}"] if C.get("side_groups") else [])).splitlines()[0]
     if C.get("supp"):
         # supplementary book sources: used only for glyphs the sheet lacks; book
         # spacing is mapped onto the sheet's metrics (merge_metrics.py)

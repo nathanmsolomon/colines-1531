@@ -142,7 +142,7 @@ are to each other.
 
 | Font | Font vs print | Print vs print | Lowest |
 |---|---|---|---|
-| Regular | **0.870** | 0.835 | the Paulus figures 3 0.53, 5 0.63, 0 0.66 (two books, more ink spread); Q 0.67 (its long tail varies), á 0.70, ú 0.73 |
+| Regular | **0.869** | 0.835 | the Paulus figures 3 0.53, 5 0.63, 0 0.66 (two books, more ink spread); á 0.70, Q 0.73 (its long tail varies), 4 0.73, ú 0.73 |
 | Italic | **0.841** | 0.786 | v and fl (scored against all their crops, most of them mis-cut; the glyphs themselves are right), g 0.62 |
 
 `check_build.py` runs at the end of every build: stale seed crops, glyphs lost against

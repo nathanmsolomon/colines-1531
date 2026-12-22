@@ -33,10 +33,23 @@ CAP_SIDES = {
 SKIP_PAIR = lambda a, b: a == "Q" or b in ":;?!"
 SIDE_PX = {"s": 6.0, "r": 3.5, "d": 0.5, "o": 1.5}   # scan px at Pica, 600 ppi
 PRIOR_W = 0.3
+# --groups=<set> (config "side_groups", Van Dijck Nov 22 2026): letters whose sides have the same
+# shape were fitted alike in metal (the stems of n m i h u, the bowls of o c e d). Each side in a
+# group is tied to a shared unknown with the weight of GROUP_PSEUDO pairs, so a letter seen in
+# few pairs follows its group and a well-measured one keeps its own value. For small founts
+# (two copies, ~20 px letters) where single pairs are noisy.
+GROUPS = {
+    "roman": {"l": ["bhiklmnpruſf", "cdeoq"], "r": ["dhilmnuq", "bop"]},
+    "italic": {"l": ["ijmnpru", "acdegoq"], "r": ["adhilmnu", "bop"]},
+    "fraktur": {"l": ["bhiklmnpruvwyſf", "ceoq"], "r": ["adghilmnquy", "bop"]},
+}
+GROUP_PSEUDO = 6.0
 
 
 def main():
-    avg, ntext, args = sys.argv[1], int(sys.argv[2]), sys.argv[3:]
+    opt = dict(a[2:].split("=", 1) for a in sys.argv[3:] if a.startswith("--") and "=" in a)
+    avg, ntext, args = sys.argv[1], int(sys.argv[2]), [a for a in sys.argv[3:] if not a.startswith("--")]
+    groups = GROUPS.get(opt.get("groups", ""), {})
     expanded = []
     for a in args:
         expanded += [l.strip() for l in open(a[1:]) if l.strip()] if a.startswith("@") else [a]
@@ -86,7 +99,9 @@ def main():
                 row = np.append(row, 0)    # placeholder, widened below
                 row = (row, extra[(di, i["line"])])
             rows.append(row); rhs.append(dx)
-    m = 2 * n + len(extra)
+    gsets = [(side, set(members) & set(chars)) for side, sets in groups.items() for members in sets]
+    gsets = [(side, mem) for side, mem in gsets if len(mem) >= 2]
+    m = 2 * n + len(extra) + len(gsets)
     A = []
     for row in rows:
         full = np.zeros(m)
@@ -98,15 +113,29 @@ def main():
     A, b = np.array(A), np.array(rhs)
     # gauge: for symmetric letters lsb = rsb = r - inkw - ... i.e. 2*lsb - r = -inkw
     w = 5.0
+    # The rows below were meant to say lsb = rsb but say 2 lsb = rsb (lsb = 2 lsb - r + inkw is
+    # not the identity). Inside words only lsb + rsb sums matter, but next to sorts placed by the
+    # absolute CAP_SIDES priors the split shows. Profile "spacing_gauge": "equal" (Van Dijck,
+    # Nov 22 2026) uses lsb = rsb; other projects keep the old rows so their fonts do not change.
+    eq = _prof.get("spacing_gauge") == "equal"
     for c in chars:
         if c in SYMMETRIC:
-            row = np.zeros(m); row[n + ci[c]] = 2 * w; row[ci[c]] = -w
+            row = np.zeros(m); row[n + ci[c]] = (1 if eq else 2) * w; row[ci[c]] = -w
             A = np.vstack([A, row]); b = np.append(b, -w * inkw[c])
+    gw = np.sqrt(GROUP_PSEUDO)
+    for k, (side, mem) in enumerate(gsets):
+        for c in mem:
+            row = np.zeros(m); row[2 * n + len(extra) + k] = -gw
+            if side == "l":
+                row[n + ci[c]] = gw; t = 0.0
+            else:
+                row[ci[c]] = gw; t = gw * inkw[c]
+            A = np.vstack([A, row]); b = np.append(b, t)
     # very weak prior lsb ~ rsb for every letter: only matters when a side is never
     # observed (e.g. round s, which only ends words where medial s is long)
     for c in chars:
         if c not in CAP_SIDES:
-            row = np.zeros(m); row[n + ci[c]] = 2 * 0.05; row[ci[c]] = -0.05
+            row = np.zeros(m); row[n + ci[c]] = (1 if eq else 2) * 0.05; row[ci[c]] = -0.05
             A = np.vstack([A, row]); b = np.append(b, -0.05 * inkw[c])
     # weak priors so under-determined sorts (capitals seen only in the spaced
     # alphabet line, isolated '&') still get a sensible split of their width.

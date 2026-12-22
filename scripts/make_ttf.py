@@ -26,6 +26,13 @@ def to_ttf(src, dst):
         pen = TTGlyphPen(None)
         gs[g].draw(Cu2QuPen(pen, 1.0, reverse_direction=True))   # TrueType winds the other way
         glyf.glyphs[g] = pen.glyph()
+    # TrueType places a glyph by its hmtx lsb relative to glyf xMin, and xMin counts off-curve points.
+    # Smooth curves put control points outside the ink, so the CFF lsb (ink extreme) would shift the
+    # outline right by the difference (up to 30 units on the Garamont clean fonts, Dec 9 2026).
+    hm = f["hmtx"]
+    for g in order:
+        gl = glyf.glyphs[g]; gl.recalcBounds(glyf)
+        hm[g] = (hm[g][0], gl.xMin if gl.numberOfContours else 0)
     del f["CFF "]
     f["glyf"] = glyf; f["loca"] = newTable("loca")
     m = f["maxp"]; m.tableVersion = 0x00010000

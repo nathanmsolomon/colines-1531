@@ -38,6 +38,30 @@ if ONLY and ONLY.startswith("["):
 JOBS = int(_prof.get("avg_jobs")) if LETTER_RNG else 1   # env COLINES_AVG_JOBS; workers need the per-letter seed
 
 
+
+# Dec 4 2026: shape averaging.
+# GARAMONT_COMBINE=sdf (or TYPELIB_COMBINE=sdf) combines the registered impressions of every letter
+# with 2+ copies by averaging their signed distance fields instead of their ink: each impression is
+# binarized at its own Otsu level (tots), the distances (negative inside) are averaged and turned back
+# into a soft density image. A lone smudge or a shoulder bite on one copy moves the edge a little
+# instead of leaving a grey blot. build.py's area-matched threshold (target_area) keeps the weight.
+COMBINE = os.environ.get("GARAMONT_COMBINE") or os.environ.get("TYPELIB_COMBINE") or "mean"
+# Dec 8 2026: env CASLON_DROP_IDS = a json file {character: [impression id, ...]} of impressions to leave out
+DROP_IDS = json.load(open(os.environ["CASLON_DROP_IDS"], encoding="utf-8")) if os.environ.get("CASLON_DROP_IDS") else {}
+
+
+def _sdf(mask):
+    m = mask.astype(np.uint8)
+    return cv2.distanceTransform(1 - m, cv2.DIST_L2, 5) - cv2.distanceTransform(m, cv2.DIST_L2, 5)
+
+
+def sdf_mean(stack, tots, soft=2.0):
+    """Shape average of a registered stack (scripts/avg_methods_test.py, Dec 3)."""
+    acc = np.zeros(stack.shape[1:], np.float32)
+    for s, t in zip(stack, tots):
+        acc += _sdf(s.astype(np.float32) > t)
+    return (1.0 / (1.0 + np.exp(np.clip(acc / len(stack) / soft, -50, 50)))).astype(np.float32)
+
 def dot_parts(s, base):
     """(stem top row, dot bottom row) of one registered impression, or None when it
     shows no detached dot above its main stroke (an OCR-misread long s or f)."""
@@ -318,6 +342,14 @@ def main():
             items = up_
             if not items:
                 continue
+        if DROP_IDS.get(ch):
+            # Dec 8 2026: impressions rejected by the letter-definition checks (Glyph Review/letterdefs:
+            # wrong structure or wrong shape), or by hand, named by id (book dir/file) - input, not a patch
+            n0_ = len(items)
+            items = [it for it in items if os.path.basename(os.path.normpath(it[2])) + "/" + it[0]["file"] not in DROP_IDS[ch]]
+            print(ch, "impressions dropped by the drop list:", n0_ - len(items), "of", n0_)
+            if not items:
+                continue
         # beyond a couple of hundred the mean no longer changes; also keep the
         # stack (float32 canvases) within about 2.5 GB of memory
         cap = int(min(MAX_PER_GLYPH, max(40, 2.5e9 / (H * UP * W * UP * 4 * 2))))
@@ -566,6 +598,8 @@ def main():
             # neighbours. Give it the smoothing its average lacks (none at ~20+).
             sig = 2.0 * UP * np.sqrt(1 - len(stack) / 20.0)
             mean = cv2.GaussianBlur(mean.astype(np.float32), (0, 0), sig)
+        if COMBINE == "sdf" and len(stack) >= 2:
+            mean = sdf_mean(stack, tots)     # replaces the mean, the 2-3 vote and the small-n smoothing
         gid = glyph_id(ch)
         cv2.imwrite(os.path.join(out, f"avg_{gid}.png"), (mean * 65535).astype(np.uint16))
         cv2.imwrite(os.path.join(out, f"std_{gid}.png"), (np.clip(std * 2, 0, 1) * 255).astype(np.uint8))
@@ -581,6 +615,15 @@ def main():
         keep = cv2.dilate((mean > 0.25).astype(np.uint8), np.ones((3 * UP, 3 * UP), np.uint8)).astype(np.float32)
         real = unwarped[best].astype(np.float32) if unwarped is not None and len(unwarped) == len(stack) else stack[best]
         cv2.imwrite(os.path.join(out, f"inst_{gid}.png"), (np.clip(real * keep, 0, 1) * 65535).astype(np.uint16))
+        if os.environ.get("TYPELIB_DUMP_IMPRESSIONS"):
+            # every kept impression, as inst_ is written (unwarped, masked to the letter), so another
+            # real impression can be chosen for an Impression font (e.g. Arrighi's pick_impressions.py).
+            # Off by default; changes no other output.
+            cd_ = os.path.join(out, "cand"); os.makedirs(cd_, exist_ok=True)
+            src_ = unwarped if unwarped is not None and len(unwarped) == len(stack) else stack
+            for k_ in range(len(stack)):
+                cv2.imwrite(os.path.join(cd_, f"{gid}_{k_:03d}.png"), (np.clip(src_[k_].astype(np.float32) * keep, 0, 1) * 65535).astype(np.uint16))
+            json.dump(dict(ids=list(map(str, ids)), best=best), open(os.path.join(cd_, f"{gid}.json"), "w", encoding="utf-8"))
         # ink area each real impression shows at its own copy's Otsu level
         # a letter mixing sheet and book impressions takes its weight from the sheet
         # ones (microfilm prints heavier; the sheet is the ground truth for weight)

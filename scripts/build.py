@@ -55,12 +55,113 @@ feature hist {
 def trace(mask, variant):
     bm = potrace.Bitmap(~mask)  # potracer treats False as ink
     if variant == "clean":
+        # profile "trace_smooth" (Van Dijck, Nov 22 2026): rounder curves, fewer nodes for
+        # small founts whose averages are only ~20 scan px high
+        sm = _prof.get("trace_smooth") or {}
         path = bm.trace(turdsize=60, turnpolicy=potrace.POTRACE_TURNPOLICY_MINORITY,
-                        alphamax=1.0, opticurve=True, opttolerance=0.3)
+                        alphamax=sm.get("alphamax", 1.0), opticurve=True, opttolerance=sm.get("opttolerance", 0.3))
     else:
         path = bm.trace(turdsize=8, turnpolicy=potrace.POTRACE_TURNPOLICY_MINORITY,
                         alphamax=0.6, opticurve=False)
     return path
+
+
+def trace_vtrace(mask, a_raw, thr, vo=None, name=None, a_mask=None):
+    """Clean-font outlines from the Vector Tracer instead of potrace (opt-in: profile key
+    "tracer": "vtrace", or --tracer=vtrace).
+
+    The mask still decides what the letter is: its pieces, counters, recovered hairlines,
+    filled specks, the guard's level. The curves themselves are fitted to the mean at the
+    same level, only lightly smoothed, wherever the mean agrees with the mask, and follow
+    the mask only where it was corrected (a join or counter the mean alone loses). So the
+    letter keeps its form without the heavy trace_blur, which rounded it, and the nodes come
+    out as a type designer places them (extremes, corners, straight runs as lines).
+    Returns closed vtrace BPaths in working-grid px, outer contours drawn as potrace draws
+    them (positive area in image axes) and counters the other way round."""
+    vt = os.environ.get("VTRACE_ROOT", r"../Vector Tracer")
+    if vt not in sys.path:
+        sys.path.insert(0, vt)
+    from vtrace import geometry
+    vo = vo or {}
+    tol, smooth = float(vo.get("tolerance", 2.0)), float(vo.get("smoothness", 4.0))
+    m = mask.astype(bool)
+    F = cv2.GaussianBlur(a_raw, (0, 0), float(vo.get("blur", 1.0)))
+    raw = F > thr
+    # Where the mean and the mask differ by more than a thin sliver along an edge (the old
+    # blur moved curved edges and corners about a px), the mask was corrected on purpose:
+    # follow it there. Slivers are left to the mean.
+    xor = (raw ^ m).astype(np.uint8)
+    major = np.zeros_like(m)
+    if xor.any():
+        n, lab = cv2.connectedComponents(xor, connectivity=8)
+        depth = cv2.distanceTransform(xor, cv2.DIST_L2, 5)
+        deep = np.zeros(n, bool)
+        deep[np.unique(lab[depth > float(vo.get("agree", 1.5))])] = True
+        deep[0] = False
+        major = deep[lab]
+    if major.any():
+        d = cv2.distanceTransform((~major).astype(np.uint8), cv2.DIST_L2, 5)
+        T = np.clip((d - 1.0) / 3.0, 0, 1).astype(np.float32)
+    else:
+        T = np.ones(m.shape, np.float32)
+    M = cv2.GaussianBlur(m.astype(np.float32), (0, 0), 1.0)
+    C = M - 0.5
+    if a_mask is not None:
+        # Inside a corrected stretch, follow the field the mask itself was cut from (the
+        # build's blurred mean at the guard's level): its edge is the mask's edge, but smooth
+        # and sub-pixel, so a join keeps its curve instead of the binary mask's straight steps.
+        # Only where the mask is that field's cut: other corrections (recovered hairlines,
+        # the j's dot, filled specks) keep the mask.
+        own = ((a_mask > thr) ^ m).astype(np.uint8)
+        if own.any():
+            d2 = cv2.distanceTransform(1 - own, cv2.DIST_L2, 5)
+            W2 = np.clip((d2 - 1.0) / 3.0, 0, 1).astype(np.float32)
+        else:
+            W2 = np.ones(m.shape, np.float32)
+        C = W2 * (a_mask - thr) + (1 - W2) * C
+    G = (thr + T * (F - thr) + (1 - T) * C).astype(np.float32)
+    G[0, :] = G[-1, :] = G[:, 0] = G[:, -1] = min(thr - 0.25, float(G.min()))
+    Gy, Gx = np.gradient(G)
+    opt = geometry.FitOptions(tolerance=tol, smoothness=smooth, corner_deg=40.0, extremes=True,
+                              line_tol=float(vo.get("line_tol", max(0.3, 0.6 * tol))),
+                              min_span=max(4.0, 3 * smooth), snap_hv_deg=0.0)
+    cs, _ = cv2.findContours(m.astype(np.uint8), cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
+    paths = []
+    for c in cs:
+        P = c[:, 0, :].astype(np.float64)
+        if len(P) < 8:
+            continue
+        bp = geometry.fit_path(P, True, opt)
+        if bp is None:
+            continue
+        paths.append(geometry.refine(bp, G, Gx, Gy, thr))
+    geometry.assign_holes(paths)
+    out = []
+    for bp in paths:
+        S = bp.sample(1.0)
+        area = 0.5 * float(np.dot(S[:, 0], np.roll(S[:, 1], -1)) - np.dot(S[:, 1], np.roll(S[:, 0], -1)))
+        out.append(bp.reversed() if (area > 0) == bp.hole else bp)
+    dbg = os.environ.get("VTRACE_DEBUG")              # a folder: save what each glyph was fitted to
+    if dbg and name:
+        os.makedirs(dbg, exist_ok=True)
+        np.savez_compressed(os.path.join(dbg, f"{name}.npz"), mask=m, G=G, T=T, thr=thr,
+                            contours=np.array([len(c) for c in cs]),
+                            paths=np.array([bp.sample(0.5) for bp in out] + [None], dtype=object)[:-1])
+    return out
+
+
+def draw_bpaths(paths, pen):
+    """Draw vtrace BPaths (cubic segments, straight lines) with a fontTools pen."""
+    for bp in paths:
+        n = len(bp.pts)
+        pen.moveTo(tuple(map(float, bp.pts[0])))
+        for i in range(bp.nseg):
+            p0, c1, c2, p3 = bp.seg(i)
+            if bp.line[i]:
+                pen.lineTo(tuple(map(float, p3)))
+            else:
+                pen.curveTo(tuple(map(float, c1)), tuple(map(float, c2)), tuple(map(float, p3)))
+        pen.closePath()
 
 
 def _thin(img):
@@ -159,6 +260,19 @@ def _drop_gap_fills(mask, full, max_contact=0.35):
     return keep
 
 
+def _topology(m):
+    """(pieces, counters) of a mask, ignoring specks under 3% of the largest piece."""
+    n, lab, st, _ = cv2.connectedComponentsWithStats(m.astype(np.uint8), 8)
+    if n < 2:
+        return (0, 0)
+    big = st[1:, 4].max()
+    pieces = int((st[1:, 4] >= 0.03 * big).sum())
+    nh, _l, sh, _ = cv2.connectedComponentsWithStats((~m).astype(np.uint8), 4)
+    holes = sum(1 for i in range(1, nh) if sh[i, 0] > 0 and sh[i, 1] > 0 and sh[i, 0] + sh[i, 2] < m.shape[1]
+                and sh[i, 1] + sh[i, 3] < m.shape[0] and sh[i, 4] >= 0.03 * big)
+    return (pieces, holes)
+
+
 def _thr_for_area(a, tgt):
     lo, hi = 0.02, 0.98
     for _ in range(30):
@@ -233,10 +347,52 @@ def draw(path, pen):
         pen.closePath()
 
 
+_CAP_TOP = {}
+
+
+def _cap_top(avg, ch):
+    """Rows from the baseline up to the top of this source's capitals (or small capitals): median over the averages."""
+    sc = ch.endswith(".sc")
+    if (avg, sc) not in _CAP_TOP:
+        g = json.load(open(os.path.join(avg, "glyphs.json"), encoding="utf-8")); tops = []
+        for gid, v in g["glyphs"].items():
+            c = v["ch"]
+            if (c.endswith(".sc") if sc else len(c) == 1 and c.isupper()) and c[0] not in "JQ":
+                a = cv2.imread(os.path.join(avg, f"avg_{gid}.png"), -1)
+                rows = np.where((a > 0.5 * 65535).sum(1) > 0)[0] if a is not None else []
+                if len(rows):
+                    tops.append(g["base_row"] - rows[0])
+        _CAP_TOP[avg, sc] = float(np.median(tops)) if tops else None
+    return _CAP_TOP[avg, sc]
+
+
+def _own_piece(piece, st, big, avg, gid, cap, base_row, inkw):
+    """Impression fonts: is a piece outside the main piece's box part of the capital? (Dec 21 2026)
+
+    One real impression can break where the metal was thin or badly inked: the left stroke
+    of a W, half an O, the bowl of a P. Unlike a neighbour's ink such a piece is of real size, lies
+    between the baseline and the top of the capitals, within the letter's measured ink
+    width, and is there in the average too."""
+    if cap is None or not inkw or st[4] < 0.03 * big:
+        return False
+    y0, y1 = st[1], st[1] + st[3]
+    slack = 0.08 * cap
+    if y0 < base_row - cap - slack or y1 > base_row + slack:
+        return False
+    a = cv2.imread(os.path.join(avg, f"avg_{gid}.png"), -1).astype(np.float32) / 65535
+    left = np.where((a > 0.5).any(0))[0]
+    if len(left) == 0 or st[0] < left[0] - 0.15 * inkw or st[0] + st[2] > left[0] + 1.15 * inkw:
+        return False
+    return float((a[piece] > 0.3).mean()) >= 0.6
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     opts = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--") and "=" in a)
     avg, variant, pitch, outp = args[0], args[1], float(args[2]), args[3]
+    # clean outlines by potrace (default) or the Vector Tracer (see trace_vtrace)
+    tracer = opts.get("tracer") or _prof.get("tracer") or "potrace"
+    vt_opts = json.loads(opts["vtrace"]) if "vtrace" in opts else _prof.get("vtrace")   # --vtrace={...} for trials
     slant = float(opts.get("slant", 0))       # italic: glyphs were traced upright; lean them back
     family = opts.get("family")
     style = opts.get("style", "Regular")
@@ -294,9 +450,15 @@ def main():
         src = "avg" if variant == "clean" else "inst"
         a = cv2.imread(os.path.join(avg, f"{src}_{gid}.png"), -1).astype(np.float32) / 65535
         if variant == "clean":
-            a = cv2.GaussianBlur(a, (0, 0), 1.5)
+            a_raw = a
+            a = cv2.GaussianBlur(a, (0, 0), float(_prof.get("trace_blur")))
         # threshold that gives the same ink area as the real impressions average
         tgt = v.get("target_area")
+        # profile "trace_thr" (Van Dijck, Nov 22 2026): a fixed level instead of the area match.
+        # 0.5 is the edge spacing.py measures sidebearings from; at ~20 px letters the area
+        # match (~0.37) spreads every letter about 1 scan px into its sidebearings.
+        if variant == "clean" and _prof.get("trace_thr"):
+            tgt = None
         if tgt:
             lo, hi = 0.02, 0.98
             for _ in range(30):
@@ -307,7 +469,7 @@ def main():
                     hi = t
             thr = (lo + hi) / 2
         else:
-            thr = 0.5
+            thr = float(_prof.get("trace_thr") or 0.5) if variant == "clean" else 0.5
         if n_stroke and is_main and _is_book(v) and ch in ratios:
             want = ratios[ch] * n_stroke
             if _stroke(a > thr) > 1.04 * want:     # only ever thinner, never thicker
@@ -321,6 +483,24 @@ def main():
                 print(f"{ch}: book letter thinned to Pica's stroke proportion (threshold {thr:.2f} -> {hi:.2f})")
                 thr = hi
         mask = a > thr
+        # profile "trace_guard" (Van Dijck, Nov 24 2026): the fixed level can break a thin
+        # stroke or lose a dot or colon point that the area-matched level keeps. Step the
+        # level down, only for that glyph, until its pieces and counters match the area match.
+        if variant == "clean" and _prof.get("trace_guard") and v.get("target_area"):
+            # the reference is the old trace (light blur, area match), which keeps small marks
+            a_ref = cv2.GaussianBlur(a_raw, (0, 0), 1.5)
+            thr_ref = _thr_for_area(a_ref, v["target_area"])
+            want = _topology(a_ref > thr_ref)
+            thr_a = _thr_for_area(a, v["target_area"])
+            t0 = thr
+            while thr > thr_a + 1e-3 and _topology(a > thr) != want:
+                thr = max(thr_a, thr - 0.01)
+            if _topology(a > thr) != want:      # the heavy blur itself merged or lost a piece
+                a, thr = a_ref, thr_ref
+                print(f"{ch}: traced as before (blur 1.5, area match) to keep its pieces {want}", file=sys.stderr)
+            elif thr != t0:
+                print(f"{ch}: traced at {thr:.2f} instead of {t0:.2f} to keep its pieces {want}", file=sys.stderr)
+            mask = a > thr
         if variant == "clean" and ch == "j":
             mask = _j_dot(mask, a, os.path.join(avg, f"inst_{gid}.png"), tgt, name)
         if variant == "clean" and not os.environ.get("CASLON_NO_HAIRLINES"):
@@ -379,7 +559,11 @@ def main():
                 def inside(i):
                     cx_, cy_ = st[i, 0] + st[i, 2] / 2, st[i, 1] + st[i, 3] / 2
                     return bx0 - 0.1 * bw_ <= cx_ <= bx0 + 1.1 * bw_ and by0 - 0.1 * bh_ <= cy_ <= by0 + 1.1 * bh_
-                keepl = [i for i in keepl if i == mb or (inside(i) and st[i, 4] >= 0.02 * big)]
+                own = [i for i in keepl if i != mb and not inside(i)] if variant == "impression" and ch[0] != "I" else []   # an I is one stem: nothing of it can stand beside it
+                own = [i for i in own if _own_piece(lab == i, st[i], big, avg, gid, _cap_top(avg, ch), base_row, met_[ch]["inkw"] * up if ch in met_ else None)]
+                keepl = [i for i in keepl if i == mb or i in own or (inside(i) and st[i, 4] >= 0.02 * big)]
+                if own:
+                    print(f"{name}: kept {len(own)} separate piece(s) of the printed letter")
         mask = np.isin(lab, keepl)
         xs = np.where(mask.any(0))[0]; ys = np.where(mask.any(1))[0]
         if len(ys) == 0:
@@ -396,11 +580,13 @@ def main():
             print(f"WARNING {ch}: advance {adv} below 30% of ink width; clamped")
             adv = round(0.3 * m["inkw"] * k)
         dx = m["lsb"] * k - inkleft * ku
-        path = trace(mask, variant)
         pen = T2CharStringPen(adv, None)
         # upright trace -> font units, then shear about the baseline (x += tan(a) * y)
         tp = TransformPen(pen, (ku, 0, -ku * tslant, -ku, dx + base_row * ku * tslant, base_row * ku))
-        draw(path, tp)
+        if variant == "clean" and tracer == "vtrace":
+            draw_bpaths(trace_vtrace(mask, a_raw, thr, vt_opts, name, a_mask=a), tp)
+        else:
+            draw(trace(mask, variant), tp)
         charstrings[name] = pen.getCharString(); advances[name] = adv
         order.append(name)
         if uni:

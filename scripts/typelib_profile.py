@@ -38,6 +38,15 @@ DEFAULTS = dict(
     fix_degenerate=None,        # run_size.py: reference avg dir pattern for fix_degenerate_spacing.py, or None
     check_build=True,           # run_size.py: run check_build.py (when the project has one) at the end
     check_glyphs=True,          # run_size.py: run check_glyphs.py at the end (result under "glyph_checks")
+    trace_thr=None,             # build.py: clean fonts traced at this fixed level of the mean instead of the area match (None = area match)
+    trace_blur=1.5,             # build.py: Gaussian sigma (working-grid px) on the mean before tracing a clean glyph
+    trace_smooth=None,          # build.py: {"alphamax", "opttolerance"} for potrace on clean glyphs (None = 1.0 / 0.3)
+    spacing_gauge=None,         # spacing.py: "equal" = symmetric letters get lsb = rsb (None = the old rows, which give rsb = 2 lsb)
+    trace_guard=None,           # build.py: step trace_thr down per glyph until its pieces and counters match the area-matched trace
+    tracer="potrace",           # build.py: clean-font outlines by "potrace", or "vtrace" = the Vector Tracer's type-quality
+    #                             Bezier fit to the mean itself (../Vector Tracer); --tracer= overrides
+    vtrace=None,                # build.py: Vector Tracer settings {"tolerance", "smoothness", "blur", "agree"} in grid px
+    #                             (None = 2.0 / 4.0 / 1.0 / 1.5; see build.trace_vtrace)
     check_refs={},              # check_glyphs references: {"Roman": [avg dirs], "Italic": [avg dirs]}
 )
 _ENV = dict(below=("CASLON_BELOW", float), min_book=("GARAMONT_MIN_BOOK", int), avg_jobs=("COLINES_AVG_JOBS", int),

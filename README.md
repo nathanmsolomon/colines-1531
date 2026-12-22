@@ -36,7 +36,7 @@ The roman's first state (1531–32) is kept apart from its 1533 recut capitals.
 
 | | Glyphs | Fidelity: font vs print (print vs print) | Missing |
 |---|---|---|---|
-| Regular | 92 | **0.870** (0.835) | Y, ! ' |
+| Regular | 92 | **0.869** (0.835) | Y, ! ' |
 | Italic | 77 | **0.841** (0.786) | K j k, ; ? ! ', œ |
 
 Fidelity is the median overlap (IoU) between each letter of the font and its printed
@@ -79,6 +79,11 @@ share font names.
 
 ## Changes
 
+- **1.3** (December 2026): seven badly formed letters rebuilt (roman 4 Q ffi æ ſſi ẽ, italic g; the g
+  in the Impression italic too). Some averages had wrong letters, blotted or broken
+  impressions among their copies; those copies are left out and the letter averaged again from the
+  good ones, or taken from the only good one. No shape is invented. These letters were picked by hand and set into the
+  finished fonts, so a plain run of the scripts does not reproduce them.
 - **1.2** (December 2026): no more ink wedges where two strokes nearly meet. The tracing step that restores faint
   hairlines used to fill the narrow gap between close strokes, capping a stroke with a small
   diamond or joining two strokes. Six letters (roman 6 fi k x, italic æ ũ) lose such a wedge; nothing else changes.

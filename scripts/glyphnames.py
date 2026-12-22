@@ -4,7 +4,7 @@ NAMES = {
     "&": ("ampersand", 0x26), ",": ("comma", 0x2C), "-": ("hyphen", 0x2D),
     ".": ("period", 0x2E), ":": ("colon", 0x3A), ";": ("semicolon", 0x3B),
     "?": ("question", 0x3F), "!": ("exclam", 0x21), "'": ("quotesingle", 0x27),
-    "(": ("parenleft", 0x28), ")": ("parenright", 0x29),
+    "(": ("parenleft", 0x28), ")": ("parenright", 0x29), "’": ("quoteright", 0x2019),
     "Æ": ("AE", 0xC6), "æ": ("ae", 0xE6), "Œ": ("OE", 0x152), "œ": ("oe", 0x153), "ê": ("ecircumflex", 0xEA),
     "ſ": ("longs", 0x17F), "à": ("agrave", 0xE0), "ë": ("edieresis", 0xEB), "î": ("icircumflex", 0xEE),
     # Colines (Latin/French 1530s): accented and abbreviation sorts

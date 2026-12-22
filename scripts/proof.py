@@ -48,6 +48,8 @@ def main():
     im = cv2.imread(page, cv2.IMREAD_GRAYSCALE)
     x0 = min(i["crop"][0] for i in I) - 30; y0 = min(i["crop"][1] for i in I) - 30
     x1 = max(i["x1"] for i in I) + 30; y1 = max(i["y1"] for i in I) + 30
+    # clamp to the image: blocks cut tight to the text put the margin outside it (negative slices)
+    x0, y0 = max(0, x0), max(0, y0); x1, y1 = min(im.shape[1], x1), min(im.shape[0], y1)
     scan = im[y0:y1, x0:x1]
     _, scan_bw = cv2.threshold(cv2.GaussianBlur(scan, (3, 3), 0), 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
     SS = 4  # supersample the font raster
