@@ -28,7 +28,7 @@
   box(width: 100%)[#align(center)[#text(font: "Colines Gros-romain", style: "normal", size: 24pt, features: ("liga", "hlig", "ccmp"), top-edge: "ascender", bottom-edge: "descender", "T") #linebreak() #lab[U+0054 · 11]]],
   box(width: 100%)[#align(center)[#text(font: "Colines Gros-romain", style: "normal", size: 24pt, features: ("liga", "hlig", "ccmp"), top-edge: "ascender", bottom-edge: "descender", "V") #linebreak() #lab[U+0056 · 16]]],
   box(width: 100%)[#align(center)[#text(font: "Colines Gros-romain", style: "normal", size: 24pt, features: ("liga", "hlig", "ccmp"), top-edge: "ascender", bottom-edge: "descender", "X") #linebreak() #lab[U+0058 · 3]]],
-  box(width: 100%)[#align(center)[#text(font: "Colines Gros-romain", style: "normal", size: 24pt, features: ("liga", "hlig", "ccmp"), top-edge: "ascender", bottom-edge: "descender", "Z") #linebreak() #lab[U+005A · 2]]],
+  box(width: 100%)[#align(center)[#text(font: "Colines Gros-romain", style: "normal", size: 24pt, features: ("liga", "hlig", "ccmp"), top-edge: "ascender", bottom-edge: "descender", "Z") #linebreak() #lab[U+005A · 1]]],
   box(width: 100%)[#align(center)[#text(font: "Colines Gros-romain", style: "normal", size: 24pt, features: ("liga", "hlig", "ccmp"), top-edge: "ascender", bottom-edge: "descender", "a") #linebreak() #lab[U+0061 · 129]]],
   box(width: 100%)[#align(center)[#text(font: "Colines Gros-romain", style: "normal", size: 24pt, features: ("liga", "hlig", "ccmp"), top-edge: "ascender", bottom-edge: "descender", "à") #linebreak() #lab[U+00E0 · 25]]],
   box(width: 100%)[#align(center)[#text(font: "Colines Gros-romain", style: "normal", size: 24pt, features: ("liga", "hlig", "ccmp"), top-edge: "ascender", bottom-edge: "descender", "á") #linebreak() #lab[U+00E1 · 5]]],
@@ -81,10 +81,10 @@
   box(width: 100%)[#align(center)[#text(font: "Colines Gros-romain", style: "normal", size: 24pt, features: ("liga", "hlig", "ccmp"), top-edge: "ascender", bottom-edge: "descender", "ﬅ") #linebreak() #lab[U+FB05 · 105]]],
   box(width: 100%)[#align(center)[#text(font: "Colines Gros-romain", style: "normal", size: 24pt, features: ("liga", "hlig", "ccmp"), top-edge: "ascender", bottom-edge: "descender", "0") #linebreak() #lab[U+0030 · 9]]],
   box(width: 100%)[#align(center)[#text(font: "Colines Gros-romain", style: "normal", size: 24pt, features: ("liga", "hlig", "ccmp"), top-edge: "ascender", bottom-edge: "descender", "1") #linebreak() #lab[U+0031 · 22]]],
-  box(width: 100%)[#align(center)[#text(font: "Colines Gros-romain", style: "normal", size: 24pt, features: ("liga", "hlig", "ccmp"), top-edge: "ascender", bottom-edge: "descender", "2") #linebreak() #lab[U+0032 · 12]]],
-  box(width: 100%)[#align(center)[#text(font: "Colines Gros-romain", style: "normal", size: 24pt, features: ("liga", "hlig", "ccmp"), top-edge: "ascender", bottom-edge: "descender", "3") #linebreak() #lab[U+0033 · 5]]],
+  box(width: 100%)[#align(center)[#text(font: "Colines Gros-romain", style: "normal", size: 24pt, features: ("liga", "hlig", "ccmp"), top-edge: "ascender", bottom-edge: "descender", "2") #linebreak() #lab[U+0032 · 13]]],
+  box(width: 100%)[#align(center)[#text(font: "Colines Gros-romain", style: "normal", size: 24pt, features: ("liga", "hlig", "ccmp"), top-edge: "ascender", bottom-edge: "descender", "3") #linebreak() #lab[U+0033 · 6]]],
   box(width: 100%)[#align(center)[#text(font: "Colines Gros-romain", style: "normal", size: 24pt, features: ("liga", "hlig", "ccmp"), top-edge: "ascender", bottom-edge: "descender", "4") #linebreak() #lab[U+0034 · 4]]],
-  box(width: 100%)[#align(center)[#text(font: "Colines Gros-romain", style: "normal", size: 24pt, features: ("liga", "hlig", "ccmp"), top-edge: "ascender", bottom-edge: "descender", "5") #linebreak() #lab[U+0035 · 8]]],
+  box(width: 100%)[#align(center)[#text(font: "Colines Gros-romain", style: "normal", size: 24pt, features: ("liga", "hlig", "ccmp"), top-edge: "ascender", bottom-edge: "descender", "5") #linebreak() #lab[U+0035 · 6]]],
   box(width: 100%)[#align(center)[#text(font: "Colines Gros-romain", style: "normal", size: 24pt, features: ("liga", "hlig", "ccmp"), top-edge: "ascender", bottom-edge: "descender", "6") #linebreak() #lab[U+0036 · 9]]],
   box(width: 100%)[#align(center)[#text(font: "Colines Gros-romain", style: "normal", size: 24pt, features: ("liga", "hlig", "ccmp"), top-edge: "ascender", bottom-edge: "descender", "7") #linebreak() #lab[U+0037 · 6]]],
   box(width: 100%)[#align(center)[#text(font: "Colines Gros-romain", style: "normal", size: 24pt, features: ("liga", "hlig", "ccmp"), top-edge: "ascender", bottom-edge: "descender", "8") #linebreak() #lab[U+0038 · 10]]],
@@ -99,7 +99,8 @@
   box(width: 100%)[#align(center)[#text(font: "Colines Gros-romain", style: "normal", size: 24pt, features: ("liga", "hlig", "ccmp"), top-edge: "ascender", bottom-edge: "descender", ";") #linebreak() #lab[U+003B · 35]]],
   box(width: 100%)[#align(center)[#text(font: "Colines Gros-romain", style: "normal", size: 24pt, features: ("liga", "hlig", "ccmp"), top-edge: "ascender", bottom-edge: "descender", "?") #linebreak() #lab[U+003F · 34]]],
   box(width: 100%)[#align(center)[#text(font: "Colines Gros-romain", style: "normal", size: 24pt, features: ("liga", "hlig", "ccmp"), top-edge: "ascender", bottom-edge: "descender", "⸗") #linebreak() #lab[U+2E17 · 9]]])
-#v(2mm) #text(size: 8.5pt)[*Not in this font:* *J*, *U*, *W*, Y, *w*, !, '. (Bold: not yet cut in these founts in 1531–32.)]
+#v(2mm) #text(size: 8.5pt)[*Not in this font:* Y, !, '. (Bold: not yet cut in these founts in 1531–32.)]
+#v(1mm) #text(size: 8.5pt)[*Stand-ins, not sorts of the fount:* J prints I, U prints V, W prints VV, w prints vv.]
 #v(6mm)
 #block(breakable: false)[#heading(level: 2)[Italic, 1532: 77 glyphs] #text(size: 8pt)[Anghiera, Extraict ou recueil des isles nouvellement trouvees (Paris: Colines, 1532). John Carter Brown Library, via the Internet Archive. Figures also from the Annotationes of Paulus Aegineta (Colines, 1532). Body 16.7 pt.]]
 #grid(columns: 10, row-gutter: 2.5mm, column-gutter: 1mm,
@@ -180,7 +181,8 @@
   box(width: 100%)[#align(center)[#text(font: "Colines Gros-romain", style: "italic", size: 24pt, features: ("liga", "hlig", "ccmp"), top-edge: "ascender", bottom-edge: "descender", "-") #linebreak() #lab[U+002D · 88]]],
   box(width: 100%)[#align(center)[#text(font: "Colines Gros-romain", style: "italic", size: 24pt, features: ("liga", "hlig", "ccmp"), top-edge: "ascender", bottom-edge: "descender", ".") #linebreak() #lab[U+002E · 110]]],
   box(width: 100%)[#align(center)[#text(font: "Colines Gros-romain", style: "italic", size: 24pt, features: ("liga", "hlig", "ccmp"), top-edge: "ascender", bottom-edge: "descender", ":") #linebreak() #lab[U+003A · 12]]])
-#v(2mm) #text(size: 8.5pt)[*Not in this font:* *J*, K, *U*, *W*, j, k, *w*, ;, ?, !, ', œ. (Bold: not yet cut in these founts in 1531–32.)]
+#v(2mm) #text(size: 8.5pt)[*Not in this font:* K, j, k, ;, ?, !, ', œ. (Bold: not yet cut in these founts in 1531–32.)]
+#v(1mm) #text(size: 8.5pt)[*Stand-ins, not sorts of the fount:* J prints I, U prints V, W prints VV, w prints vv.]
 #v(6mm)
 #block(breakable: false)[#heading(level: 2)[Impression Roman, 1531: 92 glyphs] #text(size: 8pt)[As the Roman, but each glyph is the single most typical real impression. Body 16.9 pt.]]
 #grid(columns: 10, row-gutter: 2.5mm, column-gutter: 1mm,
@@ -276,7 +278,8 @@
   box(width: 100%)[#align(center)[#text(font: "Colines Gros-romain Impression", style: "normal", size: 24pt, features: ("liga", "hlig", "ccmp"), top-edge: "ascender", bottom-edge: "descender", ";") #linebreak() #lab[U+003B]]],
   box(width: 100%)[#align(center)[#text(font: "Colines Gros-romain Impression", style: "normal", size: 24pt, features: ("liga", "hlig", "ccmp"), top-edge: "ascender", bottom-edge: "descender", "?") #linebreak() #lab[U+003F]]],
   box(width: 100%)[#align(center)[#text(font: "Colines Gros-romain Impression", style: "normal", size: 24pt, features: ("liga", "hlig", "ccmp"), top-edge: "ascender", bottom-edge: "descender", "⸗") #linebreak() #lab[U+2E17]]])
-#v(2mm) #text(size: 8.5pt)[*Not in this font:* *J*, *U*, *W*, Y, *w*, !, '. (Bold: not yet cut in these founts in 1531–32.)]
+#v(2mm) #text(size: 8.5pt)[*Not in this font:* Y, !, '. (Bold: not yet cut in these founts in 1531–32.)]
+#v(1mm) #text(size: 8.5pt)[*Stand-ins, not sorts of the fount:* J prints I, U prints V, W prints VV, w prints vv.]
 #v(6mm)
 #block(breakable: false)[#heading(level: 2)[Impression Italic, 1532: 77 glyphs] #text(size: 8pt)[As the Italic, but each glyph is the single most typical real impression. Body 16.7 pt.]]
 #grid(columns: 10, row-gutter: 2.5mm, column-gutter: 1mm,
@@ -357,5 +360,6 @@
   box(width: 100%)[#align(center)[#text(font: "Colines Gros-romain Impression", style: "italic", size: 24pt, features: ("liga", "hlig", "ccmp"), top-edge: "ascender", bottom-edge: "descender", "-") #linebreak() #lab[U+002D]]],
   box(width: 100%)[#align(center)[#text(font: "Colines Gros-romain Impression", style: "italic", size: 24pt, features: ("liga", "hlig", "ccmp"), top-edge: "ascender", bottom-edge: "descender", ".") #linebreak() #lab[U+002E]]],
   box(width: 100%)[#align(center)[#text(font: "Colines Gros-romain Impression", style: "italic", size: 24pt, features: ("liga", "hlig", "ccmp"), top-edge: "ascender", bottom-edge: "descender", ":") #linebreak() #lab[U+003A]]])
-#v(2mm) #text(size: 8.5pt)[*Not in this font:* *J*, K, *U*, *W*, j, k, *w*, ;, ?, !, ', œ. (Bold: not yet cut in these founts in 1531–32.)]
+#v(2mm) #text(size: 8.5pt)[*Not in this font:* K, j, k, ;, ?, !, ', œ. (Bold: not yet cut in these founts in 1531–32.)]
+#v(1mm) #text(size: 8.5pt)[*Stand-ins, not sorts of the fount:* J prints I, U prints V, W prints VV, w prints vv.]
 #v(6mm)

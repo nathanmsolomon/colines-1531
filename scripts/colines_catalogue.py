@@ -24,6 +24,8 @@ FACES = [  # (heading, font file, typst family, style, avg dir, body pt, source)
 # what a 1530s Latin/French text could call for; anything here a font lacks is listed as missing
 EXPECTED = (list("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789")
             + list(".,;:?!()&-'") + ["ſ", "æ", "œ"])
+# recut whole from the page blocks for 1.4, not in glyphs.json: impressions used
+RECUT = {"ColinesGros-romain-Roman.otf": {"2": 13, "3": 6, "5": 6, "Z": 1}}
 NEVER = set("JUWw")  # not yet cut in these founts (i, V and vv serve)
 FEATS = '("liga", "hlig", "ccmp")'
 PRES = {"ﬀ": "ff", "ﬁ": "fi", "ﬂ": "fl", "ﬃ": "ffi", "ﬅ": "ſt"}  # presentation forms
@@ -33,13 +35,25 @@ def esc(s):
     return "".join("\\" + c if c in '\\#*_[]$@<>`"~=/+-' else c for c in s)
 
 
+STANDIN = {"J": "I", "U": "V", "W": "VV", "w": "vv", "'": "’"}  # typed letter -> what it prints, where the fount has no sort of its own
+
+
+def standins(path):
+    t = TTFont(path); c = t.getBestCmap(); out = []
+    for a, b in STANDIN.items():
+        if ord(a) in c and (c[ord(a)] == c.get(ord(b[0])) if len(b) == 1 else True):
+            out.append((a, b))
+    return out
+
+
 def inventory(path):
+    skip = {ord(a) for a, _ in standins(path)}
     t = TTFont(path)
     cmap = t.getBestCmap()
     rev = {g: chr(u) for u, g in cmap.items()}
     items = {}
     for u, g in sorted(cmap.items()):
-        if u in (0x20, 0x0303) or g == ".notdef":
+        if u in skip or u in (0x20, 0x0303) or g == ".notdef":
             continue
         items[g] = chr(u)
     for L in t["GSUB"].table.LookupList.Lookup:
@@ -77,8 +91,11 @@ def main():
     for head, fn, fam, style, avg, body, src in FACES:
         items = inventory(os.path.join(ROOT, "fonts", fn))
         n = counts(avg)
+        if n:
+            n.update(RECUT.get(fn, {}))
         chars = set(items.values())
-        missing = [c for c in EXPECTED if c not in chars]
+        st = standins(os.path.join(ROOT, "fonts", fn))
+        missing = [c for c in EXPECTED if c not in chars and c not in dict(st)]
         summary.append((head, len(items), missing))
         out.append(f'#block(breakable: false)[#heading(level: 2)[{esc(head)}: {len(items)} glyphs] #text(size: 8pt)[{esc(src)} Body {body} pt.]]')
         cells = []
@@ -90,6 +107,7 @@ def main():
         out.append("#grid(columns: 10, row-gutter: 2.5mm, column-gutter: 1mm,\n  " + ",\n  ".join(cells) + ")")
         ms = ", ".join(("*" + esc(c) + "*" if c in NEVER else esc(c)) for c in missing)
         out.append(f'#v(2mm) #text(size: 8.5pt)[*Not in this font:* {ms or "nothing"}. (Bold: not yet cut in these founts in 1531–32.)]')
+        out.append(f'#v(1mm) #text(size: 8.5pt)[*Stand-ins, not sorts of the fount:* {", ".join(esc(a) + " prints " + esc(b) for a, b in st)}.]')
         out.append("#v(6mm)")
     open(os.path.join(ROOT, "specimen", "catalogue.typ"), "w", encoding="utf-8", newline="\n").write("\n".join(out) + "\n")
     for head, k, m in summary:

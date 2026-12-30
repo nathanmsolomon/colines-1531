@@ -126,13 +126,21 @@ library is in `scripts/typelib.json`.
   box missed (roman ú: Colines's acute sits above and to the right of the vowel).
 - **The italic's hooked v.** Colines's word-initial v has a hooked arm that overhangs the
   space. Most crops are cut short of it, so v is averaged around a seed that keeps the arm
-  (`ang_italic_al_p1/0592`), and `fix_v_spacing.py` sets its sidebearings.
+  (`ang_italic_al_p1/0592`). `fix_v_spacing.py` set its sidebearings; since 1.4 it sits closer.
+  It is the only v the font has, so it also appears inside words.
 - **One borrowing, for finding only.** The roman's first alignment round has no X template,
   so the italic's upright X is used to find the letter; the roman's X is its own (3
   impressions, rounds 2–3).
 - **Capitals in the italic are upright**, as Colines printed them.
-- **J, U, W, w** were not cut in these founts (i, V and vv serve). They are absent, not
-  missing.
+- **J, U, W, w** were not cut in these founts. Since 1.4 they print what a printer of the time
+  set: I, V, and two V's or v's set close. They are stand-ins, not sorts of the fount.
+- **Figures and Z recut (1.4).** The aligner's boxes had cut the tops or tails off the roman
+  2, 3 and 5. They were cut again whole from the folio blocks and averaged (13, 6 and 6 impressions).
+  The roman Z was an average of a clean and a blotted impression; it is now the clean one
+  (*Zingiberis*), with a speck at its right edge, taken to be the next letter's serif, erased.
+- **Spacing repaired (1.4).** Figures have equal white on both sides; the closing bracket, the
+  italic comma and full stop, roman R L X and italic g v A H T were respaced by hand-checked rules.
+  These changes were made in the finished fonts; a plain run of the scripts does not reproduce them.
 
 ## 5. Quality checks
 
@@ -142,7 +150,7 @@ are to each other.
 
 | Font | Font vs print | Print vs print | Lowest |
 |---|---|---|---|
-| Regular | **0.869** | 0.835 | the Paulus figures 3 0.53, 5 0.63, 0 0.66 (two books, more ink spread); á 0.70, Q 0.73 (its long tail varies), 4 0.73, ú 0.73 |
+| Regular | **0.869** | 0.835 | the Paulus figures 3 0.53, 5 0.63, 0 0.66 (two books, more ink spread); á 0.70, Q 0.73 (its long tail varies), 4 0.73, ú 0.73 (2, 3, 5 and Z were measured before they were recut for 1.4) |
 | Italic | **0.841** | 0.786 | v and fl (scored against all their crops, most of them mis-cut; the glyphs themselves are right), g 0.62 |
 
 `check_build.py` runs at the end of every build: stale seed crops, glyphs lost against
@@ -167,19 +175,19 @@ italic & A F Q V Y ct y z).
 The catalogue (`specimen/Colines_catalogue.pdf`) shows every glyph with its number of
 impressions.
 
-**Regular** (92 glyphs): `A–I K–T V X Z a–v x–z` (no w), figures `0–9` (old style, from the
+**Regular** (92 glyphs, plus the stand-ins W w): `A–I K–T V X Z a–v x–z` (no w), figures `0–9` (old style, from the
 Paulus folios), `& ( ) , - ⸗ . : ; ?`, ꝰ; à á ã í ó ò õ ú ę ẽ ī ũ æ œ ſ; ligatures ct ſi ſſ
 ſſi ſt fi fl ffi, q̃.
 - On 1–2 impressions (each eye-checked): G Z k q̃ í ó ú ī ꝰ. On 3–4: 4 B K L R X fl z.
 - The figures are a little heavier than the letters: so are the printed folios.
-- **Missing:** Y (only in the smaller heading capitals), `!`, `'`. ff is composed from f + f
+- **Missing:** Y (only in the smaller heading capitals), `!`, `'`. J and U print I and V. ff is composed from f + f
   (the real ff sort of Paulus could not be cut cleanly).
 
-**Italic** (77 glyphs): `A–I L–T V X Y Z a–i l–v x–z` (no j, k), figures `0–9` (old style),
+**Italic** (77 glyphs, plus the stand-ins W w): `A–I L–T V X Y Z a–i l–v x–z` (no j, k), figures `0–9` (old style),
 `& ( ) , - . :`; ã ẽ ĩ õ ũ æ ſ; ligatures ct ff fl ſi ſſ ſt, p̃ q̃.
 - On 1–2 impressions (each eye-checked): ( ) O Q T Y Z p̃ æ. On 3–4: F H N fl ĩ ũ. The
   figures now rest on 5–33 impressions each (Paulus *Annotationes*).
-- **Missing:** K (very rare), j, k; `;` `?` `!` `'`; œ. Word substitutes another font for
+- **Missing:** K (very rare), j, k; `;` `?` `!` `'`; œ. J and U print I and V. Word substitutes another font for
   a missing character.
 
 The **Impression** fonts have the same characters; each glyph is the single most typical

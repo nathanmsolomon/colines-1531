@@ -41,7 +41,8 @@ The roman's first state (1531–32) is kept apart from its 1533 recut capitals.
 
 Fidelity is the median overlap (IoU) between each letter of the font and its printed
 impressions: the font is closer to the impressions than they are to each other. J, U, W
-and w had not been cut in these founts. Every glyph, with its number of impressions, is
+and w had not been cut in these founts, so they print as Colines's printers set them: I, V, and
+two V's or v's set close. Every glyph, with its number of impressions, is
 in the catalogue ([specimen/Colines_catalogue.pdf](specimen/Colines_catalogue.pdf)).
 
 ## Using the fonts
@@ -79,6 +80,12 @@ share font names.
 
 ## Changes
 
+- **1.4** (December 2026): the roman figures 2, 3 and 5 are recut whole from the page: their tops or tails
+  had been cut off. The roman Z now comes from its one clean impression instead of an average with a blotted
+  one; a speck at its edge, taken to be part of the next letter, was erased. Spacing is repaired: the figures, the closing bracket, the comma and full stop
+  of the italic, roman R L X, italic g v A H T. J, U, W and w can be typed (I, V, and two V's or v's set close).
+  The x-height and capital height are now recorded in the fonts. These changes were made in the finished
+  fonts, so a plain run of the scripts does not reproduce them.
 - **1.3** (December 2026): seven badly formed letters rebuilt (roman 4 Q ffi æ ſſi ẽ, italic g; the g
   in the Impression italic too). Some averages had wrong letters, blotted or broken
   impressions among their copies; those copies are left out and the letter averaged again from the
