@@ -80,6 +80,9 @@ share font names.
 
 ## Changes
 
+- **1.4.1** (December 2026): no letter changes its look. The W of the Impression fonts, two V's set close, had overlapping
+  outlines, which could leave small gaps in cutting or engraving software; it is now one outline.
+  The box shown for a missing character is an open box again, not a black one.
 - **1.4** (December 2026): the roman figures 2, 3 and 5 are recut whole from the page: their tops or tails
   had been cut off. The roman Z now comes from its one clean impression instead of an average with a blotted
   one; a speck at its edge, taken to be part of the next letter, was erased. Spacing is repaired: the figures, the closing bracket, the comma and full stop
